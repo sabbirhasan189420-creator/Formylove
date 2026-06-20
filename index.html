@@ -1,1 +1,426 @@
 
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>For You ❤️</title>
+    <style>
+        /* --- Beautiful Typography --- */
+        @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,700;1,500&family=Montserrat:wght@300;400;500&family=Alex+Brush&display=swap');
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        /* --- Animated Gradient Background --- */
+        body {
+            font-family: 'Montserrat', sans-serif;
+            background: linear-gradient(-45deg, #ffd1ff, #fad0c4, #ffecd2, #fcb69f);
+            background-size: 400% 400%;
+            animation: gradientBG 15s ease infinite;
+            color: #4a4a4a;
+            display: flex;
+            justify-content: center;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        @keyframes gradientBG {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        .app-container {
+            width: 100%;
+            max-width: 450px;
+            min-height: 100vh;
+            position: relative;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* --- Glassmorphism Base Class --- */
+        .glass {
+            background: rgba(255, 255, 255, 0.45);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.6);
+            border-radius: 24px;
+            box-shadow: 0 8px 32px 0 rgba(255, 182, 193, 0.2);
+        }
+
+        /* --- Typography Styles --- */
+        h1, h2 {
+            font-family: 'Playfair Display', serif;
+            color: #2c2c2c;
+            font-weight: 700;
+        }
+
+        .cursive {
+            font-family: 'Alex Brush', cursive;
+            font-size: 2.8rem;
+            color: #d84b6b;
+            text-shadow: 1px 1px 4px rgba(255,255,255,0.8);
+        }
+
+        /* --- Entry Screen --- */
+        #entry-screen {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            animation: fadeIn 1s ease-in;
+        }
+
+        .floating-heart {
+            font-size: 5rem;
+            animation: float 3s ease-in-out infinite;
+            margin-bottom: 20px;
+        }
+
+        @keyframes float {
+            0% { transform: translateY(0px); }
+            50% { transform: translateY(-15px); }
+            100% { transform: translateY(0px); }
+        }
+
+        .btn-group {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            width: 100%;
+            margin-top: 40px;
+        }
+
+        .btn {
+            padding: 16px 30px;
+            border-radius: 30px;
+            border: none;
+            font-family: 'Montserrat', sans-serif;
+            font-weight: 600;
+            font-size: 1.1rem;
+            letter-spacing: 1px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #ff7eb3 0%, #ff758c 100%);
+            color: white;
+            box-shadow: 0 4px 15px rgba(255, 117, 140, 0.4);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(255, 117, 140, 0.6);
+        }
+
+        .btn-secondary {
+            background: transparent;
+            color: #d84b6b;
+            border: 2px solid #d84b6b;
+        }
+
+        /* --- Main App (Hidden initially) --- */
+        #main-app {
+            display: none;
+            opacity: 0;
+            transition: opacity 0.8s ease-in-out;
+            padding-top: 10px;
+        }
+
+        /* --- Floating Glass Navigation --- */
+        nav {
+            position: sticky;
+            top: 15px;
+            display: flex;
+            justify-content: space-between;
+            padding: 12px 20px;
+            border-radius: 30px;
+            z-index: 1000;
+            margin-bottom: 25px;
+        }
+
+        .nav-item {
+            background: none;
+            border: none;
+            font-family: 'Montserrat', sans-serif;
+            font-size: 0.85rem;
+            font-weight: 500;
+            color: #7a7a7a;
+            cursor: pointer;
+            position: relative;
+            transition: all 0.3s;
+        }
+
+        .nav-item.active {
+            color: #d84b6b;
+            font-weight: 600;
+        }
+        
+        .nav-item.active::after {
+            content: '•';
+            position: absolute;
+            bottom: -12px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 1.5rem;
+            color: #d84b6b;
+            animation: popIn 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        @keyframes popIn {
+            0% { transform: translate(-50%, 10px) scale(0); opacity: 0; }
+            100% { transform: translate(-50%, 0) scale(1); opacity: 1; }
+        }
+
+        /* --- Content Sections --- */
+        .tab-section {
+            display: none;
+            animation: slideUpFade 0.5s ease forwards;
+        }
+
+        .tab-section.active { display: block; }
+
+        @keyframes slideUpFade {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* --- Glass Cards --- */
+        .card {
+            padding: 30px 20px;
+            margin-bottom: 20px;
+            text-align: center;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 12px 40px 0 rgba(255, 182, 193, 0.4);
+        }
+
+        .card-icon {
+            font-size: 3.5rem;
+            margin-bottom: 15px;
+            display: inline-block;
+        }
+
+        .card p {
+            line-height: 1.6;
+            font-size: 0.95rem;
+            color: #555;
+            margin-top: 10px;
+        }
+
+        /* --- Letter Styling --- */
+        .letter-paper {
+            padding: 40px 30px;
+            text-align: left;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .letter-paper::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: linear-gradient(rgba(255,255,255,0.7) 1px, transparent 1px);
+            background-size: 100% 35px;
+            z-index: -1;
+            opacity: 0.5;
+        }
+
+        .letter-paper p {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.1rem;
+            line-height: 35px; /* Matches the line background */
+            color: #333;
+            margin-bottom: 15px;
+        }
+
+        /* --- Video Embed --- */
+        .video-wrapper {
+            position: relative;
+            padding-bottom: 56.25%;
+            height: 0;
+            border-radius: 16px;
+            overflow: hidden;
+            margin: 20px 0;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+        }
+
+        .video-wrapper iframe {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            border: none;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="app-container">
+        
+        <!-- 1. ENTRY SCREEN -->
+        <section id="entry-screen">
+            <div class="floating-heart">🐧</div>
+            <h1 class="cursive">Hey love</h1>
+            <p style="font-size: 1.1rem; margin-top: 10px; font-weight: 500;">I made something just for you, <br>My love want to see it?</p>
+            
+            <div class="btn-group">
+                <button class="btn btn-primary" id="btn-yes">Yes Please</button>
+                <button class="btn btn-secondary" onclick="alert('I promise it is worth it! 😊')">No Thanks</button>
+            </div>
+        </section>
+
+        <!-- 2. MAIN APP CONTENT -->
+        <main id="main-app">
+            
+            <!-- Glass Navigation -->
+            <nav id="navbar" class="glass">
+                <button class="nav-item active" data-target="greetings">Greetings</button>
+                <button class="nav-item" data-target="gifts">Gifts</button>
+                <button class="nav-item" data-target="flowers">Flowers</button>
+                <button class="nav-item" data-target="song">Song</button>
+                <button class="nav-item" data-target="letter">Letter</button>
+            </nav>
+
+            <div class="content-area">
+                
+                <!-- Greetings Tab -->
+                <section id="greetings" class="tab-section active">
+                    <div class="card glass">
+                        <h1 class="cursive" style="font-size: 3.5rem; margin-bottom: 10px;">For You, <br>Samanta</h1>
+                        <div class="card-icon floating-heart" style="font-size: 2.5rem; margin-top: 10px;">💖</div>
+                        <p style="font-size: 1.1rem; font-weight: 500;">You make every day brighter just by being in it. I love you.</p>
+                    </div>
+                </section>
+
+                <!-- Gifts Tab -->
+                <section id="gifts" class="tab-section">
+                    <div class="card glass">
+                        <span class="card-icon">🌙</span>
+                        <h2 style="font-size: 1.5rem;">Stargazing</h2>
+                        <p><em>A night under the stars, just for the two of us.</em></p>
+                    </div>
+                    <div class="card glass">
+                        <span class="card-icon">☕</span>
+                        <h2 style="font-size: 1.5rem;">Coffee Date</h2>
+                        <p><em>Your favourite drink, your favourite book, a perfect afternoon.</em></p>
+                    </div>
+                    <div class="card glass">
+                        <span class="card-icon">🫂</span>
+                        <h2 style="font-size: 1.5rem;">Endless Warmth</h2>
+                        <p><em>A thousand hugs, redeemable anytime, forever.</em></p>
+                    </div>
+                </section>
+
+                <!-- Flowers Tab -->
+                <section id="flowers" class="tab-section">
+                    <div class="card glass" style="background: rgba(255,255,255,0.6);">
+                        <h1 class="cursive" style="margin-bottom: 0;">A Bouquet,</h1>
+                        <h2>Just For You</h2>
+                        <span class="card-icon mt-2">💐</span>
+                        <p>Every flower in here is a reason I'm grateful for you.</p>
+                    </div>
+                    <div class="card glass">
+                        <span class="card-icon">🌹</span>
+                        <h2 style="font-size: 1.4rem;">Red Rose</h2>
+                        <p><em>"You're as beautiful as freshly bloomed roses."</em></p>
+                    </div>
+                    <div class="card glass">
+                        <span class="card-icon">🌸</span>
+                        <h2 style="font-size: 1.4rem;">Cherry Blossom</h2>
+                        <p><em>"Being around you feels like walking through a blooming spring."</em></p>
+                    </div>
+                </section>
+
+                <!-- Song Tab -->
+                <section id="song" class="tab-section">
+                    <div class="card glass">
+                        <h1 class="cursive" style="margin-bottom: 5px;">Our Song</h1>
+                        <span class="card-icon" style="font-size: 2rem; margin: 0;">🎧</span>
+                        
+                        <!-- YouTube Embed -->
+                        <div class="video-wrapper">
+                            <iframe src="https://www.youtube.com/embed/Pzz-X1A2-jQ" title="Song for you" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+                        </div>
+                        <p style="font-style: italic;">Because this song always makes me think of you.</p>
+                    </div>
+                </section>
+
+                <!-- Letter Tab -->
+                <section id="letter" class="tab-section">
+                    <div class="card glass letter-paper">
+                        <p>Dear princess,</p>
+                        <p>There are people in this world who make everything better just by existing — and you are one of them.</p>
+                        <p>I don't always find the right words, but today I want you to know that you are seen, appreciated, and deeply loved.</p>
+                        <p>I love you, from the bottom of my heart.</p>
+                        <p style="text-align: right; margin-top: 20px;">With all my love,</p>
+                        <p style="text-align: right; font-family: 'Alex Brush', cursive; font-size: 2rem; color: #d84b6b; margin-top: -10px;">Your love</p>
+                    </div>
+                </section>
+
+            </div>
+        </main>
+    </div>
+
+    <!-- --- JavaScript --- -->
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            
+            // 1. Handle Entry Screen
+            const btnYes = document.getElementById('btn-yes');
+            const entryScreen = document.getElementById('entry-screen');
+            const mainApp = document.getElementById('main-app');
+
+            btnYes.addEventListener('click', () => {
+                // Fade out entry screen
+                entryScreen.style.opacity = '0';
+                entryScreen.style.transition = 'opacity 0.5s ease';
+                
+                setTimeout(() => {
+                    entryScreen.style.display = 'none';
+                    mainApp.style.display = 'block';
+                    // Trigger reflow
+                    void mainApp.offsetWidth; 
+                    mainApp.style.opacity = '1';
+                }, 500);
+            });
+
+            // 2. Handle Navigation Tab Switching
+            const navItems = document.querySelectorAll('.nav-item');
+            const tabSections = document.querySelectorAll('.tab-section');
+
+            navItems.forEach(item => {
+                item.addEventListener('click', () => {
+                    // Remove active state
+                    navItems.forEach(nav => nav.classList.remove('active'));
+                    tabSections.forEach(section => section.classList.remove('active'));
+
+                    // Add active state to clicked button
+                    item.classList.add('active');
+
+                    // Show target section
+                    const targetId = item.getAttribute('data-target');
+                    document.getElementById(targetId).classList.add('active');
+
+                    // Smooth scroll to top of the content area
+                    window.scrollTo({ top: 0, behavior: 'smooth' });
+                });
+            });
+        });
+    </script>
+</body>
+</html>
